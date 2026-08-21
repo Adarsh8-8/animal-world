@@ -3,11 +3,17 @@ import { servers, type Server, type ServerChannel } from '../data/serverData'
 
 interface ServersPageProps {
   onHome: () => void
+  serverId?: string
+  channelId?: string
+  onServerSelect: (id: string) => void
+  onChannelSelect: (serverId: string, channelId: string) => void
+  onServerBack: () => void
+  onChannelBack: (serverId: string) => void
 }
 
 const exitDuration = 180
 
-export function ServersPage({ onHome }: ServersPageProps) {
+export function ServersPage({ onHome, serverId, channelId, onServerSelect, onChannelSelect, onServerBack, onChannelBack }: ServersPageProps) {
   const [selectedServer, setSelectedServer] = useState<Server | null>(null)
   const [selectedChannel, setSelectedChannel] = useState<ServerChannel | null>(null)
   const [rulesServer, setRulesServer] = useState<Server | null>(null)
@@ -27,6 +33,12 @@ export function ServersPage({ onHome }: ServersPageProps) {
     window.clearTimeout(tooltipTimer.current)
   }, [])
 
+  useEffect(() => {
+    const server = servers.find((item) => item.id === serverId) ?? null
+    setSelectedServer(server)
+    setSelectedChannel(server?.channels.find((channel) => channel.id === channelId) ?? null)
+  }, [serverId, channelId])
+
   const selectServer = (server: Server) => {
     if (longPressHandled.current) {
       longPressHandled.current = false
@@ -37,6 +49,7 @@ export function ServersPage({ onHome }: ServersPageProps) {
       setSelectedServer(server)
       setSelectedChannel(null)
       setShowPinnedInfo(false)
+      onServerSelect(server.id)
       return
     }
     setRulesServer(server)
@@ -48,6 +61,7 @@ export function ServersPage({ onHome }: ServersPageProps) {
     setSelectedServer(rulesServer)
     setSelectedChannel(null)
     setShowPinnedInfo(false)
+    onServerSelect(rulesServer.id)
     setRulesServer(null)
   }
 
@@ -57,6 +71,7 @@ export function ServersPage({ onHome }: ServersPageProps) {
     exitTimer.current = window.setTimeout(() => {
       setSelectedChannel(null)
       setIsLeaving(false)
+      if (selectedServer) onChannelBack(selectedServer.id)
     }, exitDuration)
   }
 
@@ -66,6 +81,7 @@ export function ServersPage({ onHome }: ServersPageProps) {
     exitTimer.current = window.setTimeout(() => {
       setSelectedServer(null)
       setIsLeaving(false)
+      onServerBack()
     }, exitDuration)
   }
 
@@ -124,7 +140,7 @@ export function ServersPage({ onHome }: ServersPageProps) {
             </div>
             <div className="server-channels" aria-label={`${selectedServer.name} channels`}>
               {selectedServer.channels.map((channel) => (
-                <button className={`server-channel${selectedChannel?.id === channel.id ? ' server-channel--active' : ''}`} key={channel.id} type="button" onClick={() => { setSelectedChannel(channel); setShowPinnedInfo(false) }}>
+                <button className={`server-channel${selectedChannel?.id === channel.id ? ' server-channel--active' : ''}`} key={channel.id} type="button" onClick={() => { setSelectedChannel(channel); setShowPinnedInfo(false); onChannelSelect(selectedServer.id, channel.id) }}>
                   <span aria-hidden="true">{channel.icon}</span><span>{channel.label}</span>{channel.live ? <em>LIVE</em> : null}{channel.unread ? <i>{channel.unread}</i> : null}
                 </button>
               ))}

@@ -3,17 +3,19 @@ import { friendRequests, friends, messagesByFriend, type ChatMessage, type Frien
 
 interface FriendsPageProps {
   onHome: () => void
+  friendId?: string
+  onFriendSelect: (id: string) => void
+  onChatBack: () => void
 }
 
 type FriendView = 'list' | 'requests' | 'add'
 type Filter = 'All' | 'Online' | 'Favorites'
 
-export function FriendsPage({ onHome }: FriendsPageProps) {
-  const [selectedFriend, setSelectedFriend] = useState<Friend>(friends[0])
+export function FriendsPage({ onHome, friendId, onFriendSelect, onChatBack }: FriendsPageProps) {
+  const selectedFriend = friends.find((friend) => friend.id === friendId) ?? friends[0]
   const [view, setView] = useState<FriendView>('list')
   const [filter, setFilter] = useState<Filter>('All')
   const [query, setQuery] = useState('')
-  const [mobileChatOpen, setMobileChatOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [sentMessages, setSentMessages] = useState<ChatMessage[]>([])
 
@@ -26,9 +28,8 @@ export function FriendsPage({ onHome }: FriendsPageProps) {
   const messages = [...(messagesByFriend[selectedFriend.id] ?? []), ...sentMessages]
 
   const openFriend = (friend: Friend) => {
-    setSelectedFriend(friend)
     setView('list')
-    setMobileChatOpen(true)
+    onFriendSelect(friend.id)
   }
 
   const sendMessage = () => {
@@ -63,10 +64,10 @@ export function FriendsPage({ onHome }: FriendsPageProps) {
   return (
     <main className="friends-page">
       <header className="friends-page__header"><button type="button" onClick={onHome}>‹ Home</button><h1>Friends</h1></header>
-      <section className={`friends-page__layout${mobileChatOpen ? ' friends-page__layout--chat-open' : ''}`}>
+      <section className={`friends-page__layout${friendId ? ' friends-page__layout--chat-open' : ''}`}>
         <aside className="friends-sidebar" aria-label="Friends list"><h2>Friends</h2>{renderSidebarContent()}</aside>
         <section className="friends-chat" aria-label={`Chat with ${selectedFriend.name}`}>
-          <header className="friends-chat__header"><button className="friends-chat__back" type="button" onClick={() => setMobileChatOpen(false)}>‹</button><Avatar friend={selectedFriend} /><div><h2>{selectedFriend.name}</h2><p>{selectedFriend.online ? 'Online' : `Last active ${selectedFriend.lastActive}`}</p></div><span className="friends-chat__more" aria-hidden="true">•••</span></header>
+          <header className="friends-chat__header"><button className="friends-chat__back" type="button" onClick={onChatBack}>‹</button><Avatar friend={selectedFriend} /><div><h2>{selectedFriend.name}</h2><p>{selectedFriend.online ? 'Online' : `Last active ${selectedFriend.lastActive}`}</p></div><span className="friends-chat__more" aria-hidden="true">•••</span></header>
           <div className="friends-chat__messages">
             {messages.map((message) => <MessageBubble key={message.id} message={message} />)}
           </div>

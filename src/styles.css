@@ -25,6 +25,7 @@ button { font: inherit; }
 .app-shell::before, .app-shell::after { position: absolute; z-index: -1; content: ""; pointer-events: none; }
 .app-shell::before { width: min(90vw, 58rem); aspect-ratio: 1; top: 23%; left: 50%; border: 1px solid rgb(122 255 157 / 12%); border-radius: 50%; transform: translateX(-50%); box-shadow: 0 0 0 4.5rem rgb(122 255 157 / 3%), 0 0 0 9rem rgb(122 255 157 / 2%); animation: radar-breathe 7s ease-in-out infinite; }
 .app-shell::after { width: 13rem; height: 9rem; right: 4%; bottom: 18%; opacity: .3; background-image: radial-gradient(rgb(164 255 175 / 55%) 1px, transparent 1px); background-size: .6rem .6rem; mask-image: linear-gradient(to left, black, transparent); }
+.not-found-page { min-height: 100svh; display: grid; place-items: center; padding: 1rem; color: #edf7e9; background: radial-gradient(circle at 50% 20%, #315445 0%, #1a3023 42%, #122117 100%); text-align: center; }.not-found-page h1 { margin: 0; font-size: 1.35rem; }.not-found-page p { color: rgb(237 247 233 / 70%); }.not-found-page button { min-height: 2.8rem; border: 0; border-radius: .7rem; padding: 0 .9rem; color: #17301d; background: #c7eaa5; cursor: pointer; font-weight: 700; }
 
 .top-controls { display: flex; align-items: flex-start; justify-content: space-between; }
 .left-controls { display: grid; gap: .65rem; }
