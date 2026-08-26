@@ -17,6 +17,6 @@ export const menuSections: MenuNode[] = [
   { id: 'leaderboard', label: 'Leaderboard', children: [{ id: 'global', label: 'Global' }, { id: 'weekly', label: 'Weekly' }, { id: 'friends-ranking', label: 'Friends' }] },
   { id: 'knowledge', label: 'Knowledge', children: [{ id: 'animal-guide', label: 'Animal Guide' }, { id: 'habitats', label: 'Habitats' }, { id: 'rarities', label: 'Rarities' }] },
   { id: 'notifications', label: 'Notifications', children: [{ id: 'all-notifications', label: 'All Notifications' }, { id: 'activity', label: 'Activity' }, { id: 'rewards', label: 'Rewards' }] },
-  { id: 'settings', label: 'Settings', children: [{ id: 'account-settings', label: 'Account' }, { id: 'display-settings', label: 'Display' }, { id: 'sound-settings', label: 'Sound' }] },
+  { id: 'settings', label: 'Settings' },
   { id: 'help-about', label: 'Help & About', children: [{ id: 'help-center', label: 'Help Center' }, { id: 'how-to-play', label: 'How to Play' }, { id: 'about', label: 'About Animal World' }] },
 ]

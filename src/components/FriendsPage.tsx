@@ -1,4 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
+import mobileFriendsWallpaper from '../assets/light-mode-mobile-friends-wallpaper.png'
+import chatWallpaper from '../assets/friends-chat-wallpaper.png'
+import desktopFriendsWallpaper from '../assets/friends-desktop-underwater-wallpaper.png'
+import desktopDarkChatWallpaper from '../assets/dark-mode-desktop-chat-wallpaper.png'
 import { friendRequests, friends, messagesByFriend, type ChatMessage, type Friend } from '../data/friendsData'
 
 interface FriendsPageProps {
@@ -44,10 +48,11 @@ export function FriendsPage({ onHome, friendId, onFriendSelect, onChatBack }: Fr
     if (view === 'add') return <AddFriend onBack={() => setView('list')} />
     return <>
       <div className="friends-sidebar__tools">
+        <span className="friends-search-icon" aria-hidden="true">⌕</span>
         <input aria-label="Search friends" placeholder="Search friends" value={query} onChange={(event) => setQuery(event.target.value)} />
         <button type="button" onClick={() => setView('add')}>Add Friend</button>
       </div>
-      <button className="friend-requests-link" type="button" onClick={() => setView('requests')}>Friend Requests <span>{friendRequests.length}</span></button>
+      <button className="friend-requests-link" type="button" onClick={() => setView('requests')}><strong>Friend Requests</strong><span>{friendRequests.length}</span><i aria-hidden="true">›</i></button>
       <div className="friend-filters" aria-label="Friend filters">
         {(['All', 'Online', 'Favorites'] as Filter[]).map((item) => <button className={filter === item ? 'is-active' : ''} key={item} type="button" onClick={() => setFilter(item)}>{item}</button>)}
       </div>
@@ -62,8 +67,8 @@ export function FriendsPage({ onHome, friendId, onFriendSelect, onChatBack }: Fr
   }
 
   return (
-    <main className="friends-page">
-      <header className="friends-page__header"><button type="button" onClick={onHome}>‹ Home</button><h1>Friends</h1></header>
+    <main className="friends-page" style={{ '--friends-mobile-wallpaper': `url(${mobileFriendsWallpaper})`, '--friends-chat-wallpaper': `url(${chatWallpaper})`, '--friends-desktop-wallpaper': `url(${desktopFriendsWallpaper})`, '--friends-desktop-dark-chat-wallpaper': `url(${desktopDarkChatWallpaper})` } as CSSProperties}>
+      <header className="friends-page__header"><button aria-label="Back to Home" type="button" onClick={onHome}><span className="friends-page__back-icon">‹</span><span className="friends-page__back-label">Home</span></button><h1>Friends</h1></header>
       <section className={`friends-page__layout${friendId ? ' friends-page__layout--chat-open' : ''}`}>
         <aside className="friends-sidebar" aria-label="Friends list"><h2>Friends</h2>{renderSidebarContent()}</aside>
         <section className="friends-chat" aria-label={`Chat with ${selectedFriend.name}`}>

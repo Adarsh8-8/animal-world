@@ -4,6 +4,7 @@ import { menuSections, type MenuNode } from '../data/menuData'
 interface CascadingMenuProps {
   onClose: () => void
   onProfile: () => void
+  onSettings: () => void
 }
 
 interface MenuPanel {
@@ -13,7 +14,7 @@ interface MenuPanel {
 
 const exitDuration = 180
 
-export function CascadingMenu({ onClose, onProfile }: CascadingMenuProps) {
+export function CascadingMenu({ onClose, onProfile, onSettings }: CascadingMenuProps) {
   const [path, setPath] = useState<MenuNode[]>([])
   const [isLeaving, setIsLeaving] = useState(false)
   const exitTimer = useRef<number | undefined>(undefined)
@@ -28,6 +29,10 @@ export function CascadingMenu({ onClose, onProfile }: CascadingMenuProps) {
   const selectItem = (item: MenuNode, panelIndex: number) => {
     if (item.id === 'profile') {
       onProfile()
+      return
+    }
+    if (item.id === 'settings') {
+      onSettings()
       return
     }
     if (!item.children?.length || isLeaving) return

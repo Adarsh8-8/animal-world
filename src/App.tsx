@@ -1,62 +1,59 @@
 import { useState } from 'react'
-import { BrowserRouter, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Outlet, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { ActionBar } from './components/ActionBar'
 import { CascadingMenu } from './components/CascadingMenu'
 import { FriendsPage } from './components/FriendsPage'
 import { GamePlaceholder } from './components/GamePlaceholder'
 import { IconButton } from './components/IconButton'
+import { HomeEnvironment } from './components/HomeEnvironment'
 import { ProfilePage } from './components/ProfilePage'
 import { ServersPage } from './components/ServersPage'
+import { SettingsPage } from './components/SettingsPage'
 import { StatusRow } from './components/StatusRow'
 import { TimerPage } from './components/TimerPage'
+import { ThemeIndicator } from './components/ThemeIndicator'
 import { friends } from './data/friendsData'
 import { servers } from './data/serverData'
 
-type ActionName = 'Home' | 'Timer' | 'Camera' | 'AI' | 'Friends'
-
-const messages: Record<Exclude<ActionName, 'Friends'>, string> = {
-  Home: 'You are already on Home.',
-  Timer: 'Timer tools are coming in a future level.',
-  Camera: 'Camera tools are coming in a future level.',
-  AI: 'AI tools are coming in a future level.',
-}
-
 export default function App() {
   return <BrowserRouter><Routes>
+    <Route element={<AppLayout />}>
     <Route path="/" element={<HomeRoute />} />
     <Route path="/profile" element={<ProfileRoute />} />
     <Route path="/watch" element={<TimerRoute />} />
+    <Route path="/settings" element={<SettingsRoute />} />
     <Route path="/friends" element={<FriendsRoute />} />
     <Route path="/friends/:friendId" element={<FriendsRoute />} />
     <Route path="/servers" element={<ServersRoute />} />
     <Route path="/servers/:serverId" element={<ServersRoute />} />
     <Route path="/servers/:serverId/:channelId" element={<ServersRoute />} />
+    </Route>
     <Route path="*" element={<NotFound />} />
   </Routes></BrowserRouter>
 }
 
+function AppLayout() {
+  return <div className="app-layout"><Outlet /><div className="global-bottom-navigation"><ActionBar /></div></div>
+}
+
 function HomeRoute() {
   const navigate = useNavigate()
-  const [notice, setNotice] = useState('Welcome to Animal World')
+  const notice = 'Welcome to Animal World'
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const handleAction = (action: ActionName) => {
-    if (action === 'Friends') return navigate('/friends')
-    if (action === 'Timer') return navigate('/watch')
-    if (action === 'Home') return navigate('/')
-    setNotice(messages[action])
-  }
   return <main className="app-shell">
+    <HomeEnvironment />
     <header className="top-controls" aria-label="Primary navigation"><div className="left-controls"><IconButton label="Menu" icon="menu" expanded={isMenuOpen} onClick={() => setIsMenuOpen((isOpen) => !isOpen)} /></div><IconButton label="Servers" icon="servers" onClick={() => { setIsMenuOpen(false); navigate('/servers') }} /></header>
     <StatusRow />
     <GamePlaceholder />
-    <ActionBar onAction={handleAction} />
-    {isMenuOpen ? <CascadingMenu onClose={() => setIsMenuOpen(false)} onProfile={() => navigate('/profile')} /> : null}
+    <ThemeIndicator />
+    {isMenuOpen ? <CascadingMenu onClose={() => setIsMenuOpen(false)} onProfile={() => navigate('/profile')} onSettings={() => navigate('/settings')} /> : null}
     <p className="sr-only" aria-live="polite">{notice}</p>
   </main>
 }
 
 function ProfileRoute() { const navigate = useNavigate(); return <ProfilePage onHome={() => navigate('/')} /> }
 function TimerRoute() { const navigate = useNavigate(); return <TimerPage onHome={() => navigate('/')} /> }
+function SettingsRoute() { const navigate = useNavigate(); return <SettingsPage onHome={() => navigate('/')} /> }
 
 function FriendsRoute() {
   const navigate = useNavigate()
