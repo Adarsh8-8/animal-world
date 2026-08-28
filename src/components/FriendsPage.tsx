@@ -3,6 +3,8 @@ import mobileFriendsWallpaper from '../assets/light-mode-mobile-friends-wallpape
 import chatWallpaper from '../assets/friends-chat-wallpaper.png'
 import desktopFriendsWallpaper from '../assets/friends-desktop-underwater-wallpaper.png'
 import desktopDarkChatWallpaper from '../assets/dark-mode-desktop-chat-wallpaper.png'
+import desktopLightFriendsWallpaper from '../assets/friends-desktop-light-wallpaper.png'
+import lightChatWallpaper from '../assets/light-mode-chat-wallpaper.png'
 import { friendRequests, friends, messagesByFriend, type ChatMessage, type Friend } from '../data/friendsData'
 
 interface FriendsPageProps {
@@ -67,7 +69,7 @@ export function FriendsPage({ onHome, friendId, onFriendSelect, onChatBack }: Fr
   }
 
   return (
-    <main className="friends-page" style={{ '--friends-mobile-wallpaper': `url(${mobileFriendsWallpaper})`, '--friends-chat-wallpaper': `url(${chatWallpaper})`, '--friends-desktop-wallpaper': `url(${desktopFriendsWallpaper})`, '--friends-desktop-dark-chat-wallpaper': `url(${desktopDarkChatWallpaper})` } as CSSProperties}>
+    <main className="friends-page" style={{ '--friends-mobile-wallpaper': `url(${mobileFriendsWallpaper})`, '--friends-chat-wallpaper': `url(${chatWallpaper})`, '--friends-desktop-wallpaper': `url(${desktopFriendsWallpaper})`, '--friends-desktop-dark-chat-wallpaper': `url(${desktopDarkChatWallpaper})`, '--friends-desktop-light-wallpaper': `url(${desktopLightFriendsWallpaper})`, '--friends-light-chat-wallpaper': `url(${lightChatWallpaper})` } as CSSProperties}>
       <header className="friends-page__header"><button aria-label="Back to Home" type="button" onClick={onHome}><span className="friends-page__back-icon">‹</span><span className="friends-page__back-label">Home</span></button><h1>Friends</h1></header>
       <section className={`friends-page__layout${friendId ? ' friends-page__layout--chat-open' : ''}`}>
         <aside className="friends-sidebar" aria-label="Friends list"><h2>Friends</h2>{renderSidebarContent()}</aside>
