@@ -1,11 +1,11 @@
 import { useState } from 'react'
+import { Modal } from './ui/Modal'
+import { Button } from './ui/Button'
+import { playStatistics, weeklyActivity } from '../data/timerData'
 
 interface TimerPageProps {
   onHome: () => void
 }
-
-const activity = [['Monday', '02h 14m'], ['Tuesday', '03h 41m'], ['Wednesday', '01h 52m'], ['Thursday', '04h 08m'], ['Friday', '02h 37m']]
-const playStats = [['Average Daily Time', '02h 18m'], ['Longest Session', '05h 41m'], ['Current Streak', '6 days'], ['Longest Streak', '18 days']]
 
 export function TimerPage({ onHome }: TimerPageProps) {
   const [showReward, setShowReward] = useState(false)
@@ -19,7 +19,7 @@ export function TimerPage({ onHome }: TimerPageProps) {
   return (
     <main className="timer-page">
       <header className="timer-page__header">
-        <button type="button" onClick={onHome}>‹ Back</button>
+        <Button onClick={onHome}>‹ Back</Button>
         <h1>⏱ Watch</h1>
       </header>
 
@@ -41,15 +41,15 @@ export function TimerPage({ onHome }: TimerPageProps) {
           <div className="check-in-days" aria-label="Seven day check-in progress">
             {[1, 2, 3, 4, 5, 6, 7].map((day) => <div className={`check-in-day${day === 7 ? ' check-in-day--reward' : ''}`} key={day}><span>Day {day}</span><strong>{day === 7 ? '🎁' : '✓'}</strong></div>)}
           </div>
-          <button className="claim-button" type="button" onClick={() => setShowReward(true)} disabled={claimed}>{claimed ? 'REWARD CLAIMED' : 'CLAIM REWARD'}</button>
+          <Button className="claim-button" onClick={() => setShowReward(true)} disabled={claimed}>{claimed ? 'REWARD CLAIMED' : 'CLAIM REWARD'}</Button>
         </section>
 
-        <section className="timer-section timer-history"><h2>Activity History</h2><div>{activity.map(([day, value]) => <p key={day}><span>{day}</span><strong>{value}</strong></p>)}</div></section>
-        <section className="timer-section timer-statistics"><h2>Play Statistics</h2><div>{playStats.map(([label, value]) => <p key={label}><span>{label}</span><strong>{value}</strong></p>)}</div></section>
+        <section className="timer-section timer-history"><h2>Activity History</h2><div>{weeklyActivity.map(({ label, value }) => <p key={label}><span>{label}</span><strong>{value}</strong></p>)}</div></section>
+        <section className="timer-section timer-statistics"><h2>Play Statistics</h2><div>{playStatistics.map(({ label, value }) => <p key={label}><span>{label}</span><strong>{value}</strong></p>)}</div></section>
         <section className="timer-section time-capsule"><h2>Time Capsule</h2><p>You have spent <strong>126h 48m</strong> in Animal World.</p><p>You discovered <strong>742 species</strong> during that time.</p></section>
       </div>
 
-      {showReward ? <div className="reward-overlay" role="dialog" aria-modal="true" aria-labelledby="reward-title"><section className="reward-dialog"><h2 id="reward-title">Daily Reward</h2><p>Day 7 Reward</p><div className="reward-ticket">🎟<span>Animal Ticket</span></div><div><button type="button" onClick={() => setShowReward(false)}>Later</button><button className="claim-button" type="button" onClick={claimReward}>Claim</button></div></section></div> : null}
+      <Modal ariaLabelledby="reward-title" className="reward-overlay" contentClassName="reward-dialog" onClose={() => setShowReward(false)} open={showReward} showCloseButton={false} unstyled><h2 id="reward-title">Daily Reward</h2><p>Day 7 Reward</p><div className="reward-ticket">🎟<span>Animal Ticket</span></div><div><Button onClick={() => setShowReward(false)}>Later</Button><Button className="claim-button" onClick={claimReward}>Claim</Button></div></Modal>
     </main>
   )
 }

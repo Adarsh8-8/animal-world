@@ -14,8 +14,9 @@ export interface ChannelItemProps {
 export function ChannelItem({ icon, name, active = false, unreadCount, live = false, onClick, ariaLabel, className }: ChannelItemProps) {
   return (
     <button
-      aria-label={ariaLabel ?? name}
-      className={`server-channel${active ? ' server-channel--active' : ''}${className ? ` ${className}` : ''}`}
+      aria-label={ariaLabel ?? `${name}${live ? ', live' : ''}${unreadCount ? `, ${unreadCount} unread` : ''}`}
+      aria-pressed={active}
+      className={`server-channel ui-channel-item ui-interactive${active ? ' server-channel--active' : ''}${className ? ` ${className}` : ''}`}
       onClick={onClick}
       type="button"
     >

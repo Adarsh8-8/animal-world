@@ -5,16 +5,19 @@ import { Tooltip } from './Tooltip'
 export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'aria-label'> {
   icon: ReactNode
   ariaLabel: string
+  label?: ReactNode
+  expanded?: boolean
   tooltip?: ReactNode
 }
 
-export function IconButton({ icon, ariaLabel, tooltip, className, onClick, ...props }: IconButtonProps) {
+export function IconButton({ icon, ariaLabel, label, expanded, tooltip, className, onClick, ...props }: IconButtonProps) {
   const suppressNextClick = useRef(false)
 
   const button = (
     <Button
       {...props}
       aria-label={ariaLabel}
+      aria-expanded={expanded}
       className={`ui-icon-button${className ? ` ${className}` : ''}`}
       onClick={(event) => {
         if (suppressNextClick.current) {
@@ -24,9 +27,7 @@ export function IconButton({ icon, ariaLabel, tooltip, className, onClick, ...pr
         }
         onClick?.(event)
       }}
-    >
-      {icon}
-    </Button>
+    >{label ? <><span className="icon-button__symbol">{icon}</span><span>{label}</span></> : icon}</Button>
   )
 
   if (!tooltip) return button

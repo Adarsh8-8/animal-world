@@ -11,7 +11,7 @@ export function Button({ children, className, disabled, type = 'button', variant
   return (
     <button
       {...props}
-      className={`ui-button ui-button--${variant}${className ? ` ${className}` : ''}`}
+      className={`ui-button ui-interactive ui-button--${variant}${className ? ` ${className}` : ''}`}
       disabled={disabled}
       type={type}
     >

@@ -1,4 +1,6 @@
-export type AppIconName = 'menu' | 'servers' | 'home' | 'timer' | 'camera' | 'ai' | 'friends'
+import type { AppIconName } from '../data/models'
+
+export type { AppIconName } from '../data/models'
 
 export function AppIcon({ name }: { name: AppIconName }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, strokeWidth: 1.9 }

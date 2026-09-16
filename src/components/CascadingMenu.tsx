@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { menuSections, type MenuNode } from '../data/menuData'
+import { interactionTiming } from './ui/interaction'
+import { Button } from './ui/Button'
 
 interface CascadingMenuProps {
   onClose: () => void
@@ -12,7 +14,7 @@ interface MenuPanel {
   items: MenuNode[]
 }
 
-const exitDuration = 180
+const exitDuration = interactionTiming.normal
 
 export function CascadingMenu({ onClose, onProfile, onSettings }: CascadingMenuProps) {
   const [path, setPath] = useState<MenuNode[]>([])
@@ -61,16 +63,16 @@ export function CascadingMenu({ onClose, onProfile, onSettings }: CascadingMenuP
           <section className={`menu-panel${isLeaving && isLastPanel ? ' menu-panel--leaving' : ''}`} key={`${panel.title}-${panelIndex}`}>
             <header className="menu-panel__header">
               <h2>{panel.title}</h2>
-              <button className="menu-panel__back" type="button" onClick={goBack}>
+              <Button className="menu-panel__back" onClick={goBack}>
                 {panelIndex === 0 ? 'Close' : 'Back'}
-              </button>
+              </Button>
             </header>
             <div className="menu-panel__items">
               {panel.items.map((item) => (
-                <button className="menu-panel__item" key={item.id} type="button" onClick={() => selectItem(item, panelIndex)}>
+                <Button className="menu-panel__item" key={item.id} onClick={() => selectItem(item, panelIndex)}>
                   <span>{item.label}</span>
                   {item.children?.length ? <span aria-hidden="true">›</span> : null}
-                </button>
+                </Button>
               ))}
             </div>
           </section>

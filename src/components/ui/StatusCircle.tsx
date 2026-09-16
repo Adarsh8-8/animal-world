@@ -16,7 +16,7 @@ export function StatusCircle({ avatar, label, active = false, showAddButton = fa
   return (
     <Button
       aria-label={label}
-      className={`status-item${active ? ' status-item--active' : ''}${className ? ` ${className}` : ''}`}
+      className={`status-item ui-status-circle${active ? ' status-item--active' : ''}${className ? ` ${className}` : ''}`}
       onClick={onClick}
       style={style}
     >

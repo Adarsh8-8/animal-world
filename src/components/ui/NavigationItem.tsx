@@ -14,7 +14,8 @@ export function NavigationItem({ icon, label, active = false, onClick, ariaLabel
   return (
     <Button
       aria-label={ariaLabel ?? label}
-      className={`action-button${active ? ' action-button--active' : ''}${className ? ` ${className}` : ''}`}
+      aria-current={active ? 'page' : undefined}
+      className={`action-button ui-navigation-item${active ? ' action-button--active' : ''}${className ? ` ${className}` : ''}`}
       onClick={onClick}
     >
       <span className="action-button__icon">{icon}</span>

@@ -1,8 +1,6 @@
-export interface MenuNode {
-  id: string
-  label: string
-  children?: MenuNode[]
-}
+import type { MenuNode } from './models'
+
+export type { MenuNode } from './models'
 
 export const menuSections: MenuNode[] = [
   { id: 'profile', label: 'Profile' },

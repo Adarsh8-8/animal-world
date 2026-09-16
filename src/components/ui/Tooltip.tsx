@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react'
+import { interactionTiming } from './interaction'
 
 export interface TooltipProps {
   children: ReactNode
@@ -8,22 +9,30 @@ export interface TooltipProps {
   longPressDelay?: number
   releaseDuration?: number
   onLongPress?: () => void
+  placement?: 'top' | 'right'
 }
 
 export function Tooltip({
   children,
   content,
   className,
-  delay = 400,
-  longPressDelay = 800,
-  releaseDuration = 1200,
+  delay = interactionTiming.tooltip,
+  longPressDelay = interactionTiming.longPress,
+  releaseDuration = interactionTiming.tooltipRelease,
   onLongPress,
+  placement = 'top',
 }: TooltipProps) {
   const [visible, setVisible] = useState(false)
   const showTimer = useRef<number | undefined>(undefined)
   const longPressTimer = useRef<number | undefined>(undefined)
   const releaseTimer = useRef<number | undefined>(undefined)
   const tooltipId = useId()
+  const triggerChild = isValidElement<{ 'aria-describedby'?: string }>(children) ? children : null
+  const trigger = triggerChild
+    ? cloneElement(triggerChild as ReactElement<{ 'aria-describedby'?: string }>, {
+        'aria-describedby': [triggerChild.props['aria-describedby'], tooltipId].filter(Boolean).join(' '),
+      })
+    : children
 
   const clearTimers = () => {
     window.clearTimeout(showTimer.current)
@@ -74,8 +83,8 @@ export function Tooltip({
         if (event.pointerType === 'touch') endLongPress()
       }}
     >
-      {children}
-      <span className={`ui-tooltip__content${visible ? ' ui-tooltip__content--visible' : ''}`} id={tooltipId} role="tooltip">
+      {trigger}
+      <span className={`ui-tooltip__content ui-tooltip__content--${placement}${visible ? ' ui-tooltip__content--visible' : ''}`} id={tooltipId} role="tooltip">
         {content}
       </span>
     </span>
