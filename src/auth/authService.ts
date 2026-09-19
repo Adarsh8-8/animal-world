@@ -48,6 +48,14 @@ const friendlyError = (message: string) => {
   return 'Authentication could not be completed. Please try again.'
 }
 
+export const validateAnimalWorldUsername = (username: string) => {
+  const normalizedUsername = username.trim()
+  if (!/^[A-Za-z0-9_]{3,24}$/.test(normalizedUsername)) {
+    return { ok: false as const, message: 'Choose 3–24 letters, numbers, or underscores.' }
+  }
+  return { ok: true as const, username: normalizedUsername }
+}
+
 export const toAnimalWorldProfile = (user: User): AnimalWorldProfile | null => {
   const username = typeof user.user_metadata.animal_world_username === 'string'
     ? user.user_metadata.animal_world_username
@@ -65,7 +73,11 @@ export const toAnimalWorldProfile = (user: User): AnimalWorldProfile | null => {
 export const authService: AuthService = {
   async signUpWithEmail(email, password) {
     if (!supabase) return { ok: false, message: notConfigured() }
-    const { data, error } = await supabase.auth.signUp({ email, password })
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: `${window.location.origin}/auth` },
+    })
     if (error) return { ok: false, message: friendlyError(error.message) }
     return { ok: true, data: { user: data.user, session: data.session, requiresEmailConfirmation: Boolean(data.user && !data.session) } }
   },
@@ -105,20 +117,23 @@ export const authService: AuthService = {
   },
   async updateAnimalWorldProfile(username, avatar) {
     if (!supabase) return { ok: false, message: notConfigured() }
-    const normalizedUsername = username.trim()
-    if (!/^[A-Za-z0-9_]{3,24}$/.test(normalizedUsername)) {
-      return { ok: false, message: 'Choose 3–24 letters, numbers, or underscores.' }
-    }
-    const { data, error } = await supabase.auth.updateUser({
-      data: { animal_world_username: normalizedUsername, animal_world_avatar: avatar },
-    })
-    if (error || !data.user) return { ok: false, message: friendlyError(error?.message ?? 'Profile could not be updated.') }
+    const validation = validateAnimalWorldUsername(username)
+    if (!validation.ok) return validation
+    const { data: currentUser, error: currentUserError } = await supabase.auth.getUser()
+    if (currentUserError || !currentUser.user) return { ok: false, message: friendlyError(currentUserError?.message ?? 'Please sign in to update your profile.') }
     const { error: profileError } = await supabase.from('profiles').upsert({
-      user_id: data.user.id,
-      username: normalizedUsername,
+      user_id: currentUser.user.id,
+      username: validation.username,
       avatar,
     }, { onConflict: 'user_id' })
-    if (profileError) return { ok: false, message: 'Profile could not be created. Please try again.' }
+    if (profileError) {
+      if (profileError.code === '23505') return { ok: false, message: 'Username already exists' }
+      return { ok: false, message: 'Profile could not be updated. Please try again.' }
+    }
+    const { data, error } = await supabase.auth.updateUser({
+      data: { animal_world_username: validation.username, animal_world_avatar: avatar },
+    })
+    if (error || !data.user) return { ok: false, message: friendlyError(error?.message ?? 'Profile could not be updated.') }
     const profile = toAnimalWorldProfile(data.user)
     return profile ? { ok: true, data: profile } : { ok: false, message: 'Profile could not be updated.' }
   },

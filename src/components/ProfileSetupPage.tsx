@@ -29,7 +29,7 @@ export function ProfileSetupPage({ onComplete }: { onComplete: () => void }) {
       <label>Username<input autoComplete="username" maxLength={24} onChange={(event) => setUsername(event.target.value)} pattern="[A-Za-z0-9_]{3,24}" required value={username} /></label>
       <span className="auth-hint">3–24 letters, numbers, or underscores</span>
       <fieldset className="avatar-picker"><legend>Choose an avatar</legend><div>{avatars.map((item) => <button aria-label={`Use ${item} as your avatar`} aria-pressed={avatar === item} className={avatar === item ? 'is-selected' : ''} key={item} onClick={() => setAvatar(item)} type="button">{item}</button>)}</div></fieldset>
-      {message ? <p className="auth-message" role="status">{message}</p> : null}
+      {message ? <p className="auth-message auth-message--error" role="status">{message}</p> : null}
       <Button disabled={isSubmitting || !user} type="submit" variant="primary">{isSubmitting ? 'Saving…' : 'Enter Animal World'}</Button>
     </form>
   </section></main>
